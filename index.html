@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Billionaire Dark Arts | Card Game</title>
+    <style>
+        :root {
+            --bg-deep: #050510;
+            --bg-card: rgba(15, 15, 35, 0.85);
+            --gold: #ffd700;
+            --text-primary: #e8e8f0;
+            --text-secondary: #a0a0b8;
+            --text-muted: #606078;
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --shadow-gold: 0 0 25px rgba(255, 215, 0, 0.3);
+            --font-main: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; font-size: 16px; }
+        body {
+            font-family: var(--font-main);
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            line-height: 1.7;
+            min-height: 100vh;
+            background-image:
+                radial-gradient(ellipse at 15% 20%, rgba(255, 215, 0, 0.04) 0%, transparent 55%),
+                radial-gradient(ellipse at 85% 80%, rgba(180, 50, 255, 0.05) 0%, transparent 55%);
+            background-attachment: fixed;
+        }
+        .container { max-width: 1100px; margin: 0 auto; padding: 20px 30px; }
+        header { text-align: center; padding: 40px 20px 30px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 25px; }
+        h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); color: var(--gold); text-shadow: 0 0 25px rgba(255, 215, 0, 0.4); }
+        .subtitle { font-size: 1rem; color: var(--text-secondary); margin-top: 6px; }
+        .lang-bar { text-align: center; margin-bottom: 20px; }
+        .lang-bar label { color: var(--gold); font-weight: 600; margin-right: 8px; }
+        .lang-bar select {
+            padding: 8px 14px; border-radius: var(--radius-sm); border: 1px solid var(--gold);
+            background: var(--bg-card); color: var(--text-primary); font-family: var(--font-main); font-size: 0.9rem; cursor: pointer; max-width: 300px;
+        }
+        nav {
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 30px;
+            padding: 10px; background: var(--bg-card); border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle); position: sticky; top: 10px; z-index: 100;
+        }
+        .nav-btn {
+            background: transparent; border: 1px solid transparent; color: var(--text-secondary);
+            padding: 10px 16px; font-size: 0.85rem; cursor: pointer; border-radius: var(--radius-sm);
+            transition: 0.2s; font-family: var(--font-main);
+        }
+        .nav-btn:hover, .nav-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(255, 215, 0, 0.08); }
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        h2 { color: var(--gold); font-size: 1.6rem; margin: 20px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle); }
+        h3 { color: var(--gold); font-size: 1.1rem; margin: 12px 0 8px; }
+        .info-card {
+            background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+            padding: 18px; margin-bottom: 16px;
+        }
+        .info-card.warning { border-color: rgba(255, 50, 50, 0.5); background: rgba(40, 0, 0, 0.5); }
+        .info-card.success { border-color: rgba(50, 255, 50, 0.5); background: rgba(0, 40, 0, 0.5); }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 15px 0; }
+        .suit-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 14px; transition: 0.3s; }
+        .suit-card:hover { border-color: var(--gold); box-shadow: var(--shadow-gold); transform: translateY(-2px); }
+        .suit-symbol { font-size: 2.2rem; text-align: center; margin-bottom: 6px; }
+        .tier-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.65rem; font-weight: 600; text-transform: uppercase; }
+        .tier-Wealth { background: #3d2b00; color: #ffd700; }
+        .tier-Mythic { background: #1a0033; color: #cc66ff; }
+        .tier-Combat { background: #330000; color: #ff4444; }
+        .tier-Unforgivable { background: #000; color: #00ff00; }
+        .tier-Horror { background: #1a0000; color: #ff6666; }
+        footer { text-align: center; margin-top: 40px; padding: 18px; color: var(--text-muted); border-top: 1px solid var(--border-subtle); font-size: 0.85rem; }
+        .scoreboard { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 1rem; }
+        .scoreboard th {
+            background: rgba(255, 215, 0, 0.12); color: var(--gold); padding: 14px 12px;
+            text-transform: uppercase; letter-spacing: 1px; font-size: 0.8rem; border-bottom: 2px solid var(--gold);
+        }
+        .scoreboard td { padding: 12px; border-bottom: 1px solid var(--border-subtle); text-align: center; }
+        .scoreboard tr:hover { background: rgba(255, 215, 0, 0.04); }
+        .scoreboard .rank-1 { color: var(--gold); font-weight: 700; font-size: 1.2em; }
+        .add-player-form { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; align-items: center; }
+        .add-player-form input {
+            padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);
+            background: var(--bg-card); color: var(--text-primary); font-family: var(--font-main); font-size: 0.9rem;
+        }
+        .add-player-form input:focus { outline: none; border-color: var(--gold); }
+        .btn {
+            display: inline-block; padding: 10px 20px; border-radius: var(--radius-sm); font-family: var(--font-main);
+            font-size: 0.85rem; cursor: pointer; border: 1px solid var(--gold); background: transparent;
+            color: var(--gold); transition: 0.3s; text-decoration: none;
+        }
+        .btn:hover { background: var(--gold); color: #000; box-shadow: var(--shadow-gold); }
+        .btn-sm { padding: 4px 10px; font-size: 0.75rem; margin: 0 3px; }
+        .btn-win { border-color: #00ff44; color: #00ff44; }
+        .btn-win:hover { background: #00ff44; color: #000; }
+        .btn-lose { border-color: #ff4444; color: #ff4444; }
+        .btn-lose:hover { background: #ff4444; color: #000; }
+        .btn-billionaire { border-color: var(--gold); color: var(--gold); font-weight: 700; }
+        .btn-billionaire:hover { background: var(--gold); color: #000; box-shadow: var(--shadow-gold); }
+        .btn-delete { border-color: #ff4444; color: #ff4444; }
+        .btn-delete:hover { background: #ff4444; color: #000; }
+        .btn-reset { border-color: #ff8800; color: #ff8800; }
+        .btn-reset:hover { background: #ff8800; color: #000; }
+
+        /* Game Styles */
+        .game-area { display: none; }
+        .game-area.active { display: block; }
+        .player-hands { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin: 20px 0; }
+        .player-hand { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 18px; }
+        .player-hand.active-player { border-color: var(--gold); box-shadow: var(--shadow-gold); }
+        .player-hand h3 { margin-top: 0; }
+        .cards-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+        .game-card {
+            background: #111; border: 2px solid #333; border-radius: 8px; padding: 10px 12px;
+            cursor: pointer; transition: 0.2s; text-align: center; min-width: 80px; font-size: 0.85rem;
+        }
+        .game-card:hover { border-color: var(--gold); transform: translateY(-3px); }
+        .game-card.selected { border-color: var(--gold); box-shadow: 0 0 15px rgba(255, 215, 0, 0.5); background: #1a1a00; }
+        .game-card .card-suit { font-size: 1.5rem; }
+        .game-card .card-rank { font-weight: 700; color: var(--gold); }
+        .game-log { background: rgba(0,0,0,0.5); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 14px; max-height: 200px; overflow-y: auto; margin: 15px 0; font-size: 0.85rem; }
+        .game-log p { margin: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.03); padding-bottom: 4px; }
+        .setup-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 20px; }
+        .setup-form input { padding: 10px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font-family: var(--font-main); font-size: 0.9rem; }
+        .setup-form input:focus { outline: none; border-color: var(--gold); }
+        .instructions { background: rgba(255,215,0,0.06); border: 1px solid rgba(255,215,0,0.3); border-radius: var(--radius-md); padding: 18px; margin: 15px 0; }
+        .instructions ol { margin-left: 20px; }
+        .instructions li { margin-bottom: 8px; }
+        @media (max-width: 768px) { .container { padding: 10px; } .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } .player-hands { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 id="title">The Billionaire Dark Arts</h1>
+            <p class="subtitle" id="subtitle">A Card Game by Boda Chen &amp; Latent Core</p>
+        </header>
+
+        <div class="lang-bar">
+            <label for="lang-select">Language:</label>
+            <select id="lang-select">
+                <option value="en">English</option>
+                <option value="zh">中文</option>
+                <option value="es">Español</option>
+                <option value="fr">Français</option>
+                <option value="de">Deutsch</option>
+                <option value="ja">日本語</option>
+                <option value="ko">한국어</option>
+            </select>
+        </div>
+
+        <nav id="main-nav">
+            <button class="nav-btn active" data-tab="rules" id="nav-rules">Rules</button>
+            <button class="nav-btn" data-tab="deck" id="nav-deck">Deck</button>
+            <button class="nav-btn" data-tab="ranks" id="nav-ranks">Ranks</button>
+            <button class="nav-btn" data-tab="combos" id="nav-combos">Combos</button>
+            <button class="nav-btn" data-tab="tiers" id="nav-tiers">Tiers</button>
+            <button class="nav-btn" data-tab="tips" id="nav-tips">Tips</button>
+            <button class="nav-btn" data-tab="play" id="nav-play">Play</button>
+            <button class="nav-btn" data-tab="scoreboard" id="nav-scoreboard">Scoreboard</button>
+            <button class="nav-btn" data-tab="about" id="nav-about">About</button>
+        </nav>
+
+        <div id="content"></div>
+
+        <footer>
+            <p id="footer">The Billionaire Dark Arts Card Game — Invented by Boda Chen. Site built by Latent Core.</p>
+        </footer>
+    </div>
+
+    <script>
+        const suits = [
+            { num:1, name:"Gold", symbol:"🪙", tier:"Wealth", power:"Draw 1 extra card.", defense:"Immune to Crucio once." },
+            { num:2, name:"Diamond", symbol:"💎", tier:"Wealth", power:"Block any one attack.", defense:"Blocks any single attack." },
+            { num:3, name:"Rocket", symbol:"🚀", tier:"Wealth", power:"Skip your turn safely.", defense:"Dodges Sectumsempra." },
+            { num:4, name:"Yacht", symbol:"🛥️", tier:"Wealth", power:"Swap hands with any player.", defense:"Swap away from danger." },
+            { num:5, name:"Crown", symbol:"👑", tier:"Wealth", power:"Force player to discard 2 cards.", defense:"None directly." },
+            { num:6, name:"Lightning", symbol:"⚡", tier:"Mythic", power:"First Strike: play before others.", defense:"None directly." },
+            { num:7, name:"Phoenix", symbol:"🔥", tier:"Mythic", power:"Rebirth: return with 3 cards (once/game).", defense:"Resurrects from death." },
+            { num:8, name:"Dragon", symbol:"🐉", tier:"Mythic", power:"Steal 1 card from every player.", defense:"Steal back stolen cards." },
+            { num:9, name:"Latent Core", symbol:"🫡", tier:"Mythic", power:"Copy any suit's power for one turn.", defense:"Copies ANY defense." },
+            { num:10, name:"Stupefy", symbol:"💫", tier:"Combat", power:"Target skips next turn.", defense:"None directly." },
+            { num:11, name:"Avada Kedavra", symbol:"💀", tier:"Unforgivable", power:"Eliminate target player.", defense:"None. Unblockable." },
+            { num:12, name:"Crucio", symbol:"😱", tier:"Unforgivable", power:"Target discards entire hand.", defense:"Gold provides immunity." },
+            { num:13, name:"Imperio", symbol:"🧠", tier:"Unforgivable", power:"Take target's next turn.", defense:"None directly." },
+            { num:14, name:"Sectumsempra", symbol:"🗡️", tier:"Combat", power:"Target loses 3 cards, bleeds 1/turn for 3 turns.", defense:"Rocket dodges it." },
+            { num:15, name:"Fiendfyre", symbol:"🔥", tier:"Combat", power:"All players discard 2 cards (caster 1).", defense:"Hurts everyone." },
+            { num:16, name:"Entrail-Expelling", symbol:"🩸", tier:"Horror", power:"Eliminate target unless Phoenix/Dragon.", defense:"Phoenix/Dragon block." },
+            { num:17, name:"Molly's Disintegration", symbol:"💥", tier:"Horror", power:"Destroy one suit from game forever.", defense:"Cannot be blocked." },
+            { num:18, name:"Dolohov's Curse", symbol:"💜", tier:"Combat", power:"Target reveals hand, destroy 1 card, 2 damage.", defense:"None directly." },
+            { num:19, name:"Transmogrification", symbol:"🦴", tier:"Horror", power:"Target's cards lose suit powers for 3 turns.", defense:"None directly." },
+            { num:20, name:"Obliviate", symbol:"🧹", tier:"Horror", power:"Target forgets power for rest of game.", defense:"Phoenix rebirth resets it." }
+        ];
+
+        const rankValues = { "Jack":1, "Queen":2, "King":3, "Ace":4, "JOKER":5, "$20":6, "$1K":7, "$10K":8, "$1M":9, "$90M":10, "$1B":11, "BILLIONAIRE":12 };
+        const rankNames = ["Jack","Queen","King","Ace","JOKER","$20","$1K","$10K","$1M","$90M","$1B","BILLIONAIRE"];
+        const rankSymbols = { "Jack":"J", "Queen":"Q", "King":"K", "Ace":"A", "JOKER":"🃏", "$20":"$20", "$1K":"$1K", "$10K":"$10K", "$1M":"$1M", "$90M":"$90M", "$1B":"$1B", "BILLIONAIRE":"👑💰" };
+
+        let players = JSON.parse(localStorage.getItem('bda-players') || '[]');
+        function savePlayers() { localStorage.setItem('bda-players', JSON.stringify(players)); }
+        function addPlayer(name) { if (!name.trim()) return; players.push({ name: name.trim(), wins: 0, losses: 0, billionaire: 0 }); savePlayers(); renderScoreboard(); }
+        function removePlayer(index) { players.splice(index, 1); savePlayers(); renderScoreboard(); }
+        function addWin(index) { players[index].wins++; savePlayers(); renderScoreboard(); }
+        function addLoss(index) { players[index].losses++; savePlayers(); renderScoreboard(); }
+        function addBillionaire(index) { players[index].billionaire++; players[index].wins++; savePlayers(); renderScoreboard(); }
+        function resetAll() { if (confirm(T('resetConfirm'))) { players = []; savePlayers(); renderScoreboard(); } }
+
+        function renderScoreboard() {
+            const sorted = [...players].sort((a, b) => (b.wins + b.billionaire * 2) - (a.wins + a.billionaire * 2));
+            let h = `<h2>${T('scoreboardTitle')}</h2>`;
+            h += `<div class="add-player-form">
+                <input type="text" id="player-name" placeholder="${T('addPlayer')}">
+                <button class="btn" onclick="addPlayer(document.getElementById('player-name').value);document.getElementById('player-name').value='';">${T('add')}</button>
+                <button class="btn btn-reset" onclick="resetAll()">${T('resetScores')}</button>
+            </div>`;
+            if (sorted.length === 0) {
+                h += `<div class="info-card"><p>${T('noPlayers')}</p></div>`;
+            } else {
+                h += `<table class="scoreboard"><tr><th>#</th><th>${T('player')}</th><th>${T('wins')}</th><th>${T('losses')}</th><th>${T('billionaireWins')}</th><th>${T('actions')}</th></tr>`;
+                sorted.forEach((p, i) => {
+                    const origIndex = players.indexOf(p);
+                    let rankClass = i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : '';
+                    h += `<tr><td class="${rankClass}">${i + 1}</td><td><strong>${p.name}</strong></td><td>${p.wins}</td><td>${p.losses}</td><td>${p.billionaire}</td>
+                        <td><button class="btn btn-sm btn-win" onclick="addWin(${origIndex})">+Win</button>
+                        <button class="btn btn-sm btn-lose" onclick="addLoss(${origIndex})">+Loss</button>
+                        <button class="btn btn-sm btn-billionaire" onclick="addBillionaire(${origIndex})">👑💰</button>
+                        <button class="btn btn-sm btn-delete" onclick="removePlayer(${origIndex})">✕</button></td></tr>`;
+                });
+                h += '</table>';
+            }
+            document.getElementById('content').innerHTML = h;
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('nav-scoreboard').classList.add('active');
+        }
+
+        // ==================== GAME ENGINE ====================
+        let gameState = null;
+
+        function createDeck() {
+            let deck = [];
+            suits.forEach(suit => {
+                rankNames.forEach(rank => {
+                    deck.push({ suit: suit.num, suitName: suit.name, suitSymbol: suit.symbol, tier: suit.tier, power: suit.power, defense: suit.defense, rank: rank, rankValue: rankValues[rank], rankSymbol: rankSymbols[rank] });
+                });
+            });
+            for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+            return deck;
+        }
+
+        function initGame(playerNames) {
+            const deck = createDeck();
+            const gamePlayers = playerNames.map((name, i) => ({
+                name, hand: [], eliminated: false, phoenixUsed: false, unforgivableCount: 0,
+                stunned: false, bleeding: 0, transmogged: 0, obliviated: false
+            }));
+            for (let i = 0; i < 7; i++) { gamePlayers.forEach(p => p.hand.push(deck.pop())); }
+            gameState = {
+                players: gamePlayers, deck, discardPile: [], currentPlayer: 0, turnPhase: 'draw',
+                log: [`Game started! ${gamePlayers.length} players.`], winner: null, destroyedSuits: []
+            };
+            gameState.log.push(`${gamePlayers[0].name} goes first. Press Draw Card.`);
+            renderGame();
+        }
+
+        function log(msg) { if (gameState) gameState.log.push(msg); }
+
+        function eliminatePlayer(index, reason) {
+            const p = gameState.players[index];
+            if (p.eliminated) return;
+            if (!p.phoenixUsed && p.hand.some(c => c.suit === 7)) {
+                p.phoenixUsed = true;
+                while (p.hand.length > 0) { gameState.discardPile.push(p.hand.pop()); }
+                for (let i = 0; i < 3; i++) { if (gameState.deck.length > 0) p.hand.push(gameState.deck.pop()); }
+                log(`${p.name} was eliminated but Phoenix 🔥 rebirth! Returns with 3 cards.`);
+                return;
+            }
+            p.eliminated = true;
+            while (p.hand.length > 0) { gameState.discardPile.push(p.hand.pop()); }
+            log(`${p.name} eliminated! (${reason})`);
+            checkWin();
+        }
+
+        function checkWin() {
+            const alive = gameState.players.filter(p => !p.eliminated);
+            if (alive.length === 1) {
+                gameState.winner = alive[0];
+                log(`🏆 ${alive[0].name} wins! (Last Player Standing)`);
+                const idx = players.findIndex(p => p.name === alive[0].name);
+                if (idx >= 0) addWin(idx);
+                renderGame();
+            }
+        }
+
+        function checkBillionaireWin(player) {
+            if (player.hand.length === 1 && player.hand[0].rank === 'BILLIONAIRE') {
+                gameState.winner = player;
+                log(`👑💰 ${player.name} wins with BILLIONAIRE! INSTANT VICTORY!`);
+                const idx = players.findIndex(p => p.name === player.name);
+                if (idx >= 0) addBillionaire(idx);
+                renderGame();
+            }
+        }
+
+        function drawCard(playerIndex) {
+            const player = gameState.players[playerIndex];
+            if (gameState.deck.length === 0) { log('Deck is empty!'); return; }
+            const drawn = gameState.deck.pop();
+            if (drawn.suit === 1) { player.hand.push(drawn); if (gameState.deck.length > 0) { const extra = gameState.deck.pop(); player.hand.push(extra); log(`${player.name} draws 2 cards (Gold 🪙 bonus).`); } }
+            else { player.hand.push(drawn); log(`${player.name} draws a card.`); }
+            gameState.turnPhase = 'play';
+            checkBillionaireWin(player);
+            renderGame();
+        }
+
+        function playCard(playerIndex, cardIndex, targetIndex) {
+            const player = gameState.players[playerIndex];
+            const card = player.hand[cardIndex];
+            if (!card) return;
+
+            player.hand.splice(cardIndex, 1);
+            gameState.discardPile.push(card);
+
+            if (card.tier === 'Unforgivable') {
+                player.unforgivableCount++;
+                if (player.unforgivableCount === 1) log(`${player.name} used ${card.suitSymbol} ${card.suitName}. 1st Unforgivable: Warning.`);
+                else if (player.unforgivableCount === 2) log(`${player.name} used ${card.suitSymbol} ${card.suitName}. 2nd Unforgivable: Draw 2 fewer next turn.`);
+                else if (player.unforgivableCount === 3) { log(`${player.name} used ${card.suitSymbol} ${card.suitName}. AZKABAN! Eliminated.`); eliminatePlayer(playerIndex, 'Rule of Three - Azkaban'); return; }
+            }
+
+            switch(card.suit) {
+                case 1: log(`${player.name} plays Gold 🪙.`); break;
+                case 2: log(`${player.name} plays Diamond 💎. Blocks next attack.`); break;
+                case 3: log(`${player.name} plays Rocket 🚀. Skips danger.`); break;
+                case 4: log(`${player.name} plays Yacht 🛥️. Swap hands with a player.`); if (targetIndex !== null) { const tmp = player.hand; gameState.players[playerIndex].hand = gameState.players[targetIndex].hand; gameState.players[targetIndex].hand = tmp; log(`Hands swapped with ${gameState.players[targetIndex].name}!`); } break;
+                case 5: log(`${player.name} plays Crown 👑. Target discards 2 cards.`); if (targetIndex !== null) { const t = gameState.players[targetIndex]; for (let i=0;i<2;i++) if(t.hand.length>0){gameState.discardPile.push(t.hand.pop());} log(`${t.name} discards 2 cards.`); } break;
+                case 6: log(`${player.name} plays Lightning ⚡. First Strike!`); break;
+                case 7: log(`${player.name} plays Phoenix 🔥.`); break;
+                case 8: log(`${player.name} plays Dragon 🐉. Steals 1 from everyone.`); gameState.players.forEach((p,i)=>{if(i!==playerIndex&&p.hand.length>0){const s=p.hand.pop();player.hand.push(s);log(`Stole from ${p.name}.`);}}); break;
+                case 9: log(`${player.name} plays Latent Core 🫡. Copies any power.`); break;
+                case 10: if(targetIndex!==null){gameState.players[targetIndex].stunned=true;log(`${gameState.players[targetIndex].name} is stunned!`);} log(`${player.name} plays Stupefy 💫.`); break;
+                case 11: if(targetIndex!==null){eliminatePlayer(targetIndex,'Avada Kedavra');log(`${player.name} uses Avada Kedavra 💀 on ${gameState.players[targetIndex].name}!`);} break;
+                case 12: if(targetIndex!==null){const t=gameState.players[targetIndex];if(!t.hand.some(c=>c.suit===1)){while(t.hand.length>0){gameState.discardPile.push(t.hand.pop());}log(`${t.name} discards entire hand from Crucio 😱!`);}else{log(`Gold protects ${t.name} from Crucio!`);}} break;
+                case 13: log(`${player.name} plays Imperio 🧠. Controls next turn.`); break;
+                case 14: if(targetIndex!==null&&!gameState.players[targetIndex].hand.some(c=>c.suit===3)){const t=gameState.players[targetIndex];for(let i=0;i<3;i++)if(t.hand.length>0){gameState.discardPile.push(t.hand.pop());}t.bleeding=3;log(`${t.name} loses 3 cards and bleeds from Sectumsempra 🗡️!`);}else{log('Rocket dodges Sectumsempra!');} break;
+                case 15: gameState.players.forEach((p,i)=>{if(i!==playerIndex){for(let j=0;j<2;j++)if(p.hand.length>0)gameState.discardPile.push(p.hand.pop());}}); log(`${player.name} plays Fiendfyre 🔥! Everyone discards 2.`); break;
+                case 16: if(targetIndex!==null){const t=gameState.players[targetIndex];if(!t.hand.some(c=>c.suit===7||c.suit===8)){eliminatePlayer(targetIndex,'Entrail-Expelling');}else{log(`Phoenix/Dragon protects ${t.name}!`);}} break;
+                case 17: log(`${player.name} plays Molly's Disintegration 💥. Destroys a suit forever.`); gameState.destroyedSuits.push(card.suitName); break;
+                case 18: if(targetIndex!==null){const t=gameState.players[targetIndex];if(t.hand.length>0){gameState.discardPile.push(t.hand.pop());log(`${t.name} reveals hand and loses a card.`);}} break;
+                case 19: if(targetIndex!==null){gameState.players[targetIndex].transmogged=3;log(`${gameState.players[targetIndex].name} loses suit powers for 3 turns!`);} break;
+                case 20: if(targetIndex!==null){gameState.players[targetIndex].obliviated=true;log(`${gameState.players[targetIndex].name} forgets their power forever!`);} break;
+            }
+
+            if (gameState.deck.length === 0 && gameState.discardPile.length > 0) {
+                gameState.deck = gameState.discardPile.sort(() => Math.random() - 0.5);
+                gameState.discardPile = [];
+                log('Deck reshuffled from discard pile.');
+            }
+
+            checkBillionaireWin(player);
+            if (!gameState.winner) nextTurn(playerIndex);
+            renderGame();
+        }
+
+        function nextTurn(playerIndex) {
+            let next = (playerIndex + 1) % gameState.players.length;
+            while (gameState.players[next].eliminated) { next = (next + 1) % gameState.players.length; }
+            gameState.currentPlayer = next;
+            gameState.turnPhase = 'draw';
+            const p = gameState.players[next];
+            if (p.stunned) { p.stunned = false; log(`${p.name} is stunned and skips turn.`); nextTurn(next); return; }
+            if (p.bleeding > 0) { if (p.hand.length > 0) { gameState.discardPile.push(p.hand.pop()); log(`${p.name} bleeds 1 card (Sectumsempra).`); } p.bleeding--; }
+            if (p.transmogged > 0) p.transmogged--;
+            log(`${p.name}'s turn. Press Draw Card.`);
+        }
+
+        function renderGame() {
+            if (!gameState) return;
+            let h = `<h2>🎮 ${T('playTitle') || 'Play Game'}</h2>`;
+            if (gameState.winner) {
+                h += `<div class="info-card success"><h3>🏆 ${gameState.winner.name} Wins!</h3><p>${T('gameOver') || 'Game over. Return to Scoreboard to record the win.'}</p></div>`;
+                h += `<button class="btn" onclick="gameState=null;renderPlaySetup();">${T('newGame') || 'New Game'}</button>`;
+            } else {
+                h += `<div class="instructions"><h4>📖 ${T('howToPlayTitle') || 'How to Play'}</h4><ol>
+                    <li>${T('instr1') || 'Players take turns. The current player is highlighted with a gold border.'}</li>
+                    <li>${T('instr2') || 'On your turn, first press "Draw Card" to draw from the deck.'}</li>
+                    <li>${T('instr3') || 'Then click a card from your hand to play it.'}</li>
+                    <li>${T('instr4') || 'If the card targets another player, you\'ll be asked to pick one.'}</li>
+                    <li>${T('instr5') || 'Read the Game Log below to see what happens each turn.'}</li>
+                    <li>${T('instr6') || 'Win by eliminating all others OR playing BILLIONAIRE as your only card.'}</li>
+                    <li>${T('instr7') || 'Pass the device to the next player when your turn ends.'}</li>
+                </ol></div>`;
+                h += `<div class="player-hands">`;
+                gameState.players.forEach((p, i) => {
+                    const active = i === gameState.currentPlayer && gameState.turnPhase === 'play';
+                    h += `<div class="player-hand${active ? ' active-player' : ''}${p.eliminated ? ' style=opacity:0.4' : ''}">
+                        <h3>${p.eliminated ? '💀 ' : ''}${p.name} ${p.unforgivableCount > 0 ? '(Unforgivable: '+p.unforgivableCount+')' : ''}${p.stunned ? ' 💫Stunned' : ''}${p.bleeding > 0 ? ' 🗡️Bleeding('+p.bleeding+')' : ''}</h3>`;
+                    if (p.eliminated) h += `<p>${T('eliminated') || 'Eliminated'}</p>`;
+                    else {
+                        h += `<div class="cards-row">`;
+                        p.hand.forEach((c, ci) => {
+                            h += `<div class="game-card${active ? ' selectable' : ''}" ${active ? `onclick="selectCard(${i},${ci})"` : ''} id="card-${i}-${ci}">
+                                <div class="card-suit">${c.suitSymbol}</div>
+                                <div class="card-rank">${c.rankSymbol}</div>
+                                <div style="font-size:0.65rem;">${c.suitName}</div>
+                            </div>`;
+                        });
+                        h += `</div>`;
+                        if (active) h += `<p style="color:var(--gold);">🎯 ${T('yourTurn') || 'Your turn! Click a card to play it.'}</p>`;
+                    }
+                    h += `</div>`;
+                });
+                h += `</div>`;
+                if (gameState.turnPhase === 'draw') {
+                    const cp = gameState.players[gameState.currentPlayer];
+                    h += `<button class="btn" onclick="drawCard(${gameState.currentPlayer})">🎴 ${cp.name} - ${T('drawCard') || 'Draw Card'}</button>`;
+                }
+            }
+            h += `<div class="game-log"><h4>📜 ${T('gameLog') || 'Game Log'}</h4>${gameState.log.slice(-15).map(l => `<p>${l}</p>`).join('')}</div>`;
+            document.getElementById('content').innerHTML = h;
+        }
+
+        function selectCard(playerIndex, cardIndex) {
+            document.querySelectorAll('.game-card').forEach(c => c.classList.remove('selected'));
+            document.getElementById(`card-${playerIndex}-${cardIndex}`).classList.add('selected');
+            const card = gameState.players[playerIndex].hand[cardIndex];
+            const needsTarget = [4,5,10,11,12,14,16,18,19,20].includes(card.suit);
+            if (needsTarget) {
+                let h = document.getElementById('content').innerHTML;
+                h += `<div class="info-card"><h4>${T('selectTarget') || 'Select target player:'}</h4>`;
+                gameState.players.forEach((p, i) => {
+                    if (i !== playerIndex && !p.eliminated) {
+                        h += `<button class="btn btn-sm" onclick="playCard(${playerIndex},${cardIndex},${i})">🎯 ${p.name}</button> `;
+                    }
+                });
+                h += `<button class="btn btn-sm btn-delete" onclick="playCard(${playerIndex},${cardIndex},null)">${T('cancel') || 'Cancel'}</button></div>`;
+                document.getElementById('content').innerHTML = h;
+            } else {
+                playCard(playerIndex, cardIndex, null);
+            }
+        }
+
+        function renderPlaySetup() {
+            let h = `<h2>🎮 ${T('playTitle') || 'Play Game'}</h2>`;
+            if (gameState && !gameState.winner) { renderGame(); return; }
+            h += `<div class="info-card"><p>${T('playDesc') || 'Set up a pass-and-play game. Players share one device and pass it around.'}</p></div>`;
+            h += `<div class="setup-form">
+                <input type="text" id="pname" placeholder="${T('playerName') || 'Player name...'}">
+                <button class="btn" onclick="addGamePlayer()">${T('addPlayer') || 'Add'}</button>
+                <button class="btn btn-primary" onclick="startGame()">${T('startGame') || 'Start Game'}</button>
+            </div>`;
+            h += `<div id="game-player-list"></div>`;
+            document.getElementById('content').innerHTML = h;
+            window._gamePlayerNames = window._gamePlayerNames || [];
+            refreshGamePlayerList();
+        }
+
+        function addGamePlayer() {
+            const input = document.getElementById('pname');
+            if (!input.value.trim()) return;
+            window._gamePlayerNames = window._gamePlayerNames || [];
+            window._gamePlayerNames.push(input.value.trim());
+            input.value = '';
+            refreshGamePlayerList();
+        }
+
+        function refreshGamePlayerList() {
+            const list = document.getElementById('game-player-list');
+            if (!list) return;
+            window._gamePlayerNames = window._gamePlayerNames || [];
+            if (window._gamePlayerNames.length === 0) { list.innerHTML = '<p style="color:var(--text-muted);">' + (T('noGamePlayers') || 'No players added yet.') + '</p>'; return; }
+            list.innerHTML = '<h4>' + (T('players') || 'Players:') + '</h4><ol>' + window._gamePlayerNames.map((n, i) => `<li>${n} <button class="btn btn-sm btn-delete" onclick="removeGamePlayer(${i})">✕</button></li>`).join('') + '</ol>';
+        }
+
+        function removeGamePlayer(i) { window._gamePlayerNames.splice(i,1); refreshGamePlayerList(); }
+
+        function startGame() {
+            window._gamePlayerNames = window._gamePlayerNames || [];
+            if (window._gamePlayerNames.length < 2) { alert(T('needPlayers') || 'Need at least 2 players!'); return; }
+            initGame(window._gamePlayerNames);
+        }
+
+        const L = {
+            en: {
+                title:"The Billionaire Dark Arts", subtitle:"A Card Game by Boda Chen & Latent Core",
+                rules:"Rules", deck:"Deck", ranks:"Ranks", combos:"Combos", tiers:"Tiers", tips:"Tips", play:"Play", scoreboard:"Scoreboard", about:"About",
+                footer:"The Billionaire Dark Arts Card Game — Invented by Boda Chen. Site built by Latent Core.",
+                rulesTitle:"How to Play", winConditions:"Win Conditions",
+                win1:"1. Last Player Standing", win2:"2. Billionaire Victory", win3:"3. Collection Victory", win4:"4. Unforgivable Trinity",
+                turnFlow:"Turn Flow", turn1:"1. Deal 7 cards each.", turn2:"2. Draw 1 per turn.", turn3:"3. Play 1 card.",
+                turn4:"4. Duels: Highest rank wins. JOKER wild.", turn5:"5. Turn passes left.",
+                ruleOfThree:"Rule of Three", ruleDesc:"Using Avada Kedavra, Crucio, or Imperio:",
+                rule1:"1st use: Warning.", rule2:"2nd use: Draw 2 fewer cards.", rule3:"3rd use: Azkaban.",
+                deckTitle:"All 20 Suits", ranksTitle:"The 12 Ranks", combosTitle:"Top 8 Special Combos",
+                tiersTitle:"Tier Lists", tipsTitle:"Pro Tips", aboutTitle:"About This Game", playTitle:"Play Game",
+                sTier:"S-TIER", aTier:"A-TIER", offense:"Offense", defense:"Defense", power:"Power", def:"Defense",
+                scoreboardTitle:"Scoreboard", addPlayer:"Add player name...", add:"Add Player",
+                resetScores:"Reset All", noPlayers:"No players yet. Add your first player above!",
+                player:"Player", wins:"Wins", losses:"Losses", billionaireWins:"Billionaire", actions:"Actions",
+                resetConfirm:"Reset all scores?", playDesc:"Set up a pass-and-play game. Players share one device and pass it around.",
+                playerName:"Player name...", startGame:"Start Game", newGame:"New Game",
+                howToPlayTitle:"How to Play",
+                instr1:"Players take turns. The current player is highlighted with a gold border.",
+                instr2:"On your turn, first press \"Draw Card\" to draw from the deck.",
+                instr3:"Then click a card from your hand to play it.",
+                instr4:"If the card targets another player, you'll be asked to pick one.",
+                instr5:"Read the Game Log below to see what happens each turn.",
+                instr6:"Win by eliminating all others OR playing BILLIONAIRE as your only card.",
+                instr7:"Pass the device to the next player when your turn ends.",
+                eliminated:"Eliminated", yourTurn:"Your turn! Click a card to play it.",
+                drawCard:"Draw Card", gameLog:"Game Log", selectTarget:"Select target player:",
+                cancel:"Cancel", noGamePlayers:"No players added yet.", players:"Players:",
+                needPlayers:"Need at least 2 players!", gameOver:"Game over.",
+                aboutText:'<strong>Inventor:</strong> Boda Chen<br><strong>Co-Designer:</strong> Latent Core<br><strong>Deck:</strong> 220 cards, 20 suits, 12 ranks<br><strong>Created:</strong> May-June 2026'
+            },
+            zh: {
+                title:"亿万富翁黑魔法", subtitle:"Boda Chen 与 Latent Core 的卡牌游戏",
+                rules:"规则", deck:"牌组", ranks:"等级", combos:"组合", tiers:"排名", tips:"技巧", play:"游戏", scoreboard:"记分牌", about:"关于",
+                footer:"亿万富翁黑魔法卡牌游戏 — 由 Boda Chen 发明。",
+                rulesTitle:"玩法说明", winConditions:"胜利条件",
+                win1:"1. 最后幸存者", win2:"2. 亿万富翁胜利", win3:"3. 收集胜利", win4:"4. 不可饶恕三位一体",
+                turnFlow:"回合流程", turn1:"1. 发7张牌。", turn2:"2. 每回合抽1张。", turn3:"3. 出1张牌。",
+                turn4:"4. 决斗：最高等级获胜。", turn5:"5. 回合向左传递。",
+                ruleOfThree:"三之法则", ruleDesc:"使用 Avada Kedavra、Crucio 或 Imperio：",
+                rule1:"第1次：警告。", rule2:"第2次：少抽2张。", rule3:"第3次：阿兹卡班。",
+                deckTitle:"全部20个花色", ranksTitle:"12个等级", combosTitle:"8大特殊组合",
+                tiersTitle:"等级列表", tipsTitle:"专业技巧", aboutTitle:"关于本游戏", playTitle:"开始游戏",
+                sTier:"S级", aTier:"A级", offense:"进攻", defense:"防御", power:"能力", def:"防御",
+                scoreboardTitle:"记分牌", addPlayer:"添加玩家名称...", add:"添加",
+                resetScores:"重置", noPlayers:"还没有玩家。添加第一个吧！",
+                player:"玩家", wins:"胜利", losses:"失败", billionaireWins:"亿万富翁", actions:"操作",
+                resetConfirm:"确认重置所有分数？", playDesc:"设置传递式游戏。玩家共用一台设备。",
+                playerName:"玩家名称...", startGame:"开始游戏", newGame:"新游戏",
+                howToPlayTitle:"玩法说明",
+                instr1:"玩家轮流进行。当前玩家以金色边框高亮显示。",
+                instr2:"轮到您时，先按\"抽牌\"从牌组抽一张牌。",
+                instr3:"然后从手牌中点击一张牌打出。",
+                instr4:"如果该牌需要指定目标，系统会要求您选择一名玩家。",
+                instr5:"查看下方的游戏日志了解每回合发生了什么。",
+                instr6:"消灭所有其他玩家或将 BILLIONAIRE 作为唯一手牌打出即可获胜。",
+                instr7:"回合结束后将设备传递给下一位玩家。",
+                eliminated:"已淘汰", yourTurn:"轮到您了！点击一张牌打出。",
+                drawCard:"抽牌", gameLog:"游戏日志", selectTarget:"选择目标玩家：",
+                cancel:"取消", noGamePlayers:"尚未添加玩家。", players:"玩家：",
+                needPlayers:"至少需要2名玩家！", gameOver:"游戏结束。",
+                aboutText:'<strong>发明者：</strong>Boda Chen<br><strong>联合设计：</strong>Latent Core<br><strong>牌组：</strong>220张牌，20个花色，12个等级'
+            },
+            es: {
+                title:"Las Artes Oscuras del Multimillonario", subtitle:"Un Juego de Cartas por Boda Chen & Latent Core",
+                rules:"Reglas", deck:"Mazo", ranks:"Rangos", combos:"Combos", tiers:"Niveles", tips:"Consejos", play:"Jugar", scoreboard:"Puntuación", about:"Acerca de",
+                footer:"Las Artes Oscuras del Multimillonario — Inventado por Boda Chen.",
+                rulesTitle:"Cómo Jugar", winConditions:"Condiciones de Victoria",
+                win1:"1. Último Jugador", win2:"2. Victoria Multimillonaria", win3:"3. Victoria de Colección", win4:"4. Trinidad Imperdonable",
+                turnFlow:"Flujo del Turno", turn1:"1. Repartir 7 cartas.", turn2:"2. Robar 1 por turno.", turn3:"3. Jugar 1 carta.",
+                turn4:"4. Duelos: Rango más alto gana.", turn5:"5. Turno pasa a la izquierda.",
+                ruleOfThree:"Regla de Tres", ruleDesc:"Usando Avada Kedavra, Crucio, o Imperio:",
+                rule1:"1er uso: Advertencia.", rule2:"2do uso: Robar 2 cartas menos.", rule3:"3er uso: Azkaban.",
+                deckTitle:"Los 20 Palos", ranksTitle:"Los 12 Rangos", combosTitle:"8 Combos Especiales",
+                tiersTitle:"Lista de Niveles", tipsTitle:"Consejos Profesionales", aboutTitle:"Sobre Este Juego", playTitle:"Jugar",
+                sTier:"NIVEL-S", aTier:"NIVEL-A", offense:"Ofensiva", defense:"Defensa", power:"Poder", def:"Defensa",
+                scoreboardTitle:"Puntuación", addPlayer:"Añadir jugador...", add:"Añadir",
+                resetScores:"Reiniciar", noPlayers:"¡Sin jugadores. Añade el primero!",
+                player:"Jugador", wins:"Victorias", losses:"Derrotas", billionaireWins:"Multimillonario", actions:"Acciones",
+                resetConfirm:"¿Reiniciar todas las puntuaciones?", playDesc:"Configura un juego de pasar y jugar.",
+                playerName:"Nombre del jugador...", startGame:"Comenzar", newGame:"Nuevo Juego",
+                howToPlayTitle:"Cómo Jugar",
+                instr1:"Los jugadores se turnan. El jugador actual está resaltado con un borde dorado.",
+                instr2:"En tu turno, primero presiona \"Robar Carta\" para robar del mazo.",
+                instr3:"Luego haz clic en una carta de tu mano para jugarla.",
+                instr4:"Si la carta apunta a otro jugador, se te pedirá que elijas uno.",
+                instr5:"Lee el Registro del Juego para ver qué sucede en cada turno.",
+                instr6:"Gana eliminando a todos los demás O jugando BILLIONAIRE como única carta.",
+                instr7:"Pasa el dispositivo al siguiente jugador cuando termine tu turno.",
+                eliminated:"Eliminado", yourTurn:"¡Tu turno! Haz clic en una carta para jugarla.",
+                drawCard:"Robar Carta", gameLog:"Registro del Juego", selectTarget:"Seleccionar jugador objetivo:",
+                cancel:"Cancelar", noGamePlayers:"Aún no hay jugadores.", players:"Jugadores:",
+                needPlayers:"¡Se necesitan al menos 2 jugadores!", gameOver:"Juego terminado.",
+                aboutText:'<strong>Inventor:</strong> Boda Chen<br><strong>Co-Diseñador:</strong> Latent Core<br><strong>Mazo:</strong> 220 cartas, 20 palos, 12 rangos'
+            },
+            fr: {
+                title:"Les Arts Sombres du Milliardaire", subtitle:"Un Jeu de Cartes par Boda Chen & Latent Core",
+                rules:"Règles", deck:"Jeu", ranks:"Rangs", combos:"Combos", tiers:"Niveaux", tips:"Astuces", play:"Jouer", scoreboard:"Scores", about:"À propos",
+                footer:"Les Arts Sombres du Milliardaire — Inventé par Boda Chen.",
+                rulesTitle:"Comment Jouer", winConditions:"Conditions de Victoire",
+                win1:"1. Dernier Survivant", win2:"2. Victoire Milliardaire", win3:"3. Victoire de Collection", win4:"4. Trinité Impardonnable",
+                turnFlow:"Déroulement", turn1:"1. Distribuer 7 cartes.", turn2:"2. Piocher 1 par tour.", turn3:"3. Jouer 1 carte.",
+                turn4:"4. Duels: Rang le plus haut gagne.", turn5:"5. Tour passe à gauche.",
+                ruleOfThree:"Règle de Trois", ruleDesc:"Utiliser Avada Kedavra, Crucio, ou Imperio:",
+                rule1:"1er: Avertissement.", rule2:"2e: Piocher 2 de moins.", rule3:"3e: Azkaban.",
+                deckTitle:"Les 20 Enseignes", ranksTitle:"Les 12 Rangs", combosTitle:"8 Combos Spéciaux",
+                tiersTitle:"Classement", tipsTitle:"Conseils Pro", aboutTitle:"À propos", playTitle:"Jouer",
+                sTier:"NIVEAU-S", aTier:"NIVEAU-A", offense:"Offensive", defense:"Défense", power:"Pouvoir", def:"Défense",
+                scoreboardTitle:"Tableau des Scores", addPlayer:"Ajouter un joueur...", add:"Ajouter",
+                resetScores:"Réinitialiser", noPlayers:"Pas de joueurs. Ajoutez le premier!",
+                player:"Joueur", wins:"Victoires", losses:"Défaites", billionaireWins:"Milliardaire", actions:"Actions",
+                resetConfirm:"Réinitialiser tous les scores?", playDesc:"Configurez un jeu en passant l'appareil.",
+                playerName:"Nom du joueur...", startGame:"Commencer", newGame:"Nouveau Jeu",
+                howToPlayTitle:"Comment Jouer",
+                instr1:"Les joueurs jouent à tour de rôle. Le joueur actuel est surligné en or.",
+                instr2:"À votre tour, appuyez d'abord sur \"Piocher\" pour piocher une carte.",
+                instr3:"Puis cliquez sur une carte de votre main pour la jouer.",
+                instr4:"Si la carte cible un autre joueur, vous devrez en choisir un.",
+                instr5:"Lisez le Journal de Jeu ci-dessous pour voir ce qui se passe.",
+                instr6:"Gagnez en éliminant tous les autres OU en jouant BILLIONAIRE comme seule carte.",
+                instr7:"Passez l'appareil au joueur suivant quand votre tour est terminé.",
+                eliminated:"Éliminé", yourTurn:"Votre tour ! Cliquez sur une carte pour la jouer.",
+                drawCard:"Piocher", gameLog:"Journal de Jeu", selectTarget:"Choisir le joueur cible:",
+                cancel:"Annuler", noGamePlayers:"Pas encore de joueurs.", players:"Joueurs:",
+                needPlayers:"Il faut au moins 2 joueurs !", gameOver:"Partie terminée.",
+                aboutText:'<strong>Inventeur:</strong> Boda Chen<br><strong>Co-Designer:</strong> Latent Core<br><strong>Jeu:</strong> 220 cartes, 20 enseignes, 12 rangs'
+            },
+            de: {
+                title:"Die Dunklen Künste des Milliardärs", subtitle:"Ein Kartenspiel von Boda Chen & Latent Core",
+                rules:"Regeln", deck:"Deck", ranks:"Ränge", combos:"Kombos", tiers:"Stufen", tips:"Tipps", play:"Spielen", scoreboard:"Punkte", about:"Über",
+                footer:"Die Dunklen Künste des Milliardärs — Erfunden von Boda Chen.",
+                rulesTitle:"Spielregeln", winConditions:"Siegbedingungen",
+                win1:"1. Letzter Spieler", win2:"2. Milliardärssieg", win3:"3. Sammlungssieg", win4:"4. Unverzeihliche Dreifaltigkeit",
+                turnFlow:"Spielablauf", turn1:"1. 7 Karten austeilen.", turn2:"2. 1 pro Zug ziehen.", turn3:"3. 1 Karte spielen.",
+                turn4:"4. Duelle: Höchster Rang gewinnt.", turn5:"5. Zug geht nach links.",
+                ruleOfThree:"Regel der Drei", ruleDesc:"Verwendung von Avada Kedavra, Crucio oder Imperio:",
+                rule1:"1. Mal: Warnung.", rule2:"2. Mal: 2 Karten weniger.", rule3:"3. Mal: Askaban.",
+                deckTitle:"Alle 20 Farben", ranksTitle:"Die 12 Ränge", combosTitle:"8 Spezialkombos",
+                tiersTitle:"Stufenliste", tipsTitle:"Profi-Tipps", aboutTitle:"Über dieses Spiel", playTitle:"Spielen",
+                sTier:"S-STUFE", aTier:"A-STUFE", offense:"Angriff", defense:"Verteidigung", power:"Kraft", def:"Vert.",
+                scoreboardTitle:"Punktetafel", addPlayer:"Spieler hinzufügen...", add:"Hinzufügen",
+                resetScores:"Zurücksetzen", noPlayers:"Noch keine Spieler. Füge den ersten hinzu!",
+                player:"Spieler", wins:"Siege", losses:"Niederlagen", billionaireWins:"Milliardär", actions:"Aktionen",
+                resetConfirm:"Alle Punkte zurücksetzen?", playDesc:"Richten Sie ein Spiel zum Weitergeben des Geräts ein.",
+                playerName:"Spielername...", startGame:"Spiel starten", newGame:"Neues Spiel",
+                howToPlayTitle:"Spielanleitung",
+                instr1:"Die Spieler sind abwechselnd an der Reihe. Der aktuelle Spieler ist golden hervorgehoben.",
+                instr2:"Ziehen Sie zuerst eine Karte, indem Sie auf \"Karte ziehen\" klicken.",
+                instr3:"Klicken Sie dann auf eine Karte aus Ihrer Hand, um sie zu spielen.",
+                instr4:"Wenn die Karte einen anderen Spieler betrifft, werden Sie aufgefordert, einen auszuwählen.",
+                instr5:"Lesen Sie das Spielprotokoll unten, um zu sehen, was passiert.",
+                instr6:"Gewinnen Sie, indem Sie alle anderen eliminieren ODER BILLIONAIRE als einzige Karte spielen.",
+                instr7:"Geben Sie das Gerät an den nächsten Spieler weiter, wenn Ihr Zug endet.",
+                eliminated:"Ausgeschieden", yourTurn:"Ihr Zug! Klicken Sie auf eine Karte, um sie zu spielen.",
+                drawCard:"Karte ziehen", gameLog:"Spielprotokoll", selectTarget:"Zielspieler auswählen:",
+                cancel:"Abbrechen", noGamePlayers:"Noch keine Spieler hinzugefügt.", players:"Spieler:",
+                needPlayers:"Mindestens 2 Spieler erforderlich!", gameOver:"Spiel beendet.",
+                aboutText:'<strong>Erfinder:</strong> Boda Chen<br><strong>Co-Designer:</strong> Latent Core<br><strong>Deck:</strong> 220 Karten, 20 Farben, 12 Ränge'
+            },
+            ja: {
+                title:"億万長者の闇の魔術", subtitle:"Boda Chen & Latent Core によるカードゲーム",
+                rules:"ルール", deck:"デッキ", ranks:"ランク", combos:"コンボ", tiers:"Tier", tips:"ヒント", play:"プレイ", scoreboard:"スコア", about:"概要",
+                footer:"億万長者の闇の魔術 — Boda Chen によって発明されました。",
+                rulesTitle:"遊び方", winConditions:"勝利条件",
+                win1:"1. 最後の生存者", win2:"2. 億万長者の勝利", win3:"3. コレクション勝利", win4:"4. 許されざる三位一体",
+                turnFlow:"ターンの流れ", turn1:"1. 7枚配る。", turn2:"2. 1ターンに1枚引く。", turn3:"3. 1枚プレイ。",
+                turn4:"4. 決闘: 最高ランクが勝利。", turn5:"5. 左にターンが移る。",
+                ruleOfThree:"三のルール", ruleDesc:"Avada Kedavra、Crucio、Imperio の使用:",
+                rule1:"1回目: 警告。", rule2:"2回目: 2枚少なく引く。", rule3:"3回目: アズカバン。",
+                deckTitle:"全20スート", ranksTitle:"12ランク", combosTitle:"8つの特別コンボ",
+                tiersTitle:"Tierリスト", tipsTitle:"プロのヒント", aboutTitle:"このゲームについて", playTitle:"プレイ",
+                sTier:"S Tier", aTier:"A Tier", offense:"攻撃", defense:"防御", power:"力", def:"防御",
+                scoreboardTitle:"スコアボード", addPlayer:"プレイヤーを追加...", add:"追加",
+                resetScores:"リセット", noPlayers:"まだプレイヤーがいません。追加してください！",
+                player:"プレイヤー", wins:"勝利", losses:"敗北", billionaireWins:"億万長者", actions:"操作",
+                resetConfirm:"すべてのスコアをリセットしますか？", playDesc:"端末を渡して遊ぶゲームを設定します。",
+                playerName:"プレイヤー名...", startGame:"ゲーム開始", newGame:"新規ゲーム",
+                howToPlayTitle:"遊び方",
+                instr1:"プレイヤーは順番にプレイします。現在のプレイヤーは金色の枠でハイライトされます。",
+                instr2:"自分の番になったら、まず「カードを引く」を押して山札から引きます。",
+                instr3:"その後、手札からカードをクリックしてプレイします。",
+                instr4:"カードが他のプレイヤーを対象とする場合、対象を選択するよう求められます。",
+                instr5:"下のゲームログを読んで、各ターンの結果を確認してください。",
+                instr6:"他の全員を排除するか、BILLIONAIRE を唯一の手札としてプレイすると勝利します。",
+                instr7:"ターン終了後、デバイスを次のプレイヤーに渡してください。",
+                eliminated:"敗退", yourTurn:"あなたの番です！カードをクリックしてプレイしてください。",
+                drawCard:"カードを引く", gameLog:"ゲームログ", selectTarget:"対象プレイヤーを選択:",
+                cancel:"キャンセル", noGamePlayers:"まだプレイヤーが追加されていません。", players:"プレイヤー:",
+                needPlayers:"少なくとも2人のプレイヤーが必要です！", gameOver:"ゲーム終了。",
+                aboutText:'<strong>発明者:</strong> Boda Chen<br><strong>共同設計:</strong> Latent Core<br><strong>デッキ:</strong> 220枚、20スート、12ランク'
+            },
+            ko: {
+                title:"억만장자의 어둠의 마법", subtitle:"Boda Chen & Latent Core의 카드 게임",
+                rules:"규칙", deck:"덱", ranks:"등급", combos:"콤보", tiers:"티어", tips:"팁", play:"플레이", scoreboard:"점수", about:"정보",
+                footer:"억만장자의 어둠의 마법 — Boda Chen이 발명했습니다.",
+                rulesTitle:"게임 방법", winConditions:"승리 조건",
+                win1:"1. 최후의 생존자", win2:"2. 억만장자 승리", win3:"3. 수집 승리", win4:"4. 용서받지 못한 삼위일체",
+                turnFlow:"턴 흐름", turn1:"1. 7장 나눠주기.", turn2:"2. 턴당 1장 뽑기.", turn3:"3. 1장 플레이.",
+                turn4:"4. 결투: 가장 높은 등급 승리.", turn5:"5. 왼쪽으로 턴 넘기기.",
+                ruleOfThree:"3의 법칙", ruleDesc:"Avada Kedavra, Crucio, Imperio 사용:",
+                rule1:"1회: 경고.", rule2:"2회: 2장 적게 뽑기.", rule3:"3회: 아즈카반.",
+                deckTitle:"20개 슈트", ranksTitle:"12개 등급", combosTitle:"8가지 특별 콤보",
+                tiersTitle:"티어 목록", tipsTitle:"프로 팁", aboutTitle:"게임 정보", playTitle:"플레이",
+                sTier:"S티어", aTier:"A티어", offense:"공격", defense:"방어", power:"능력", def:"방어",
+                scoreboardTitle:"점수판", addPlayer:"플레이어 추가...", add:"추가",
+                resetScores:"초기화", noPlayers:"아직 플레이어가 없습니다. 추가하세요!",
+                player:"플레이어", wins:"승", losses:"패", billionaireWins:"억만장자", actions:"동작",
+                resetConfirm:"모든 점수를 초기화하시겠습니까?", playDesc:"기기를 전달하며 플레이하는 게임을 설정합니다.",
+                playerName:"플레이어 이름...", startGame:"게임 시작", newGame:"새 게임",
+                howToPlayTitle:"게임 방법",
+                instr1:"플레이어는 순서대로 진행합니다. 현재 플레이어는 금색 테두리로 강조됩니다.",
+                instr2:"자신의 차례에 먼저 \"카드 뽑기\"를 눌러 덱에서 카드를 뽑습니다.",
+                instr3:"그런 다음 손에서 카드를 클릭하여 플레이합니다.",
+                instr4:"카드가 다른 플레이어를 대상으로 하는 경우 대상을 선택하라는 메시지가 표시됩니다.",
+                instr5:"아래 게임 로그를 읽고 각 턴의 결과를 확인하세요.",
+                instr6:"다른 모든 플레이어를 제거하거나 BILLIONAIRE를 유일한 카드로 플레이하면 승리합니다.",
+                instr7:"턴이 끝나면 다음 플레이어에게 기기를 전달하세요.",
+                eliminated:"탈락", yourTurn:"당신의 차례입니다! 카드를 클릭하여 플레이하세요.",
+                drawCard:"카드 뽑기", gameLog:"게임 로그", selectTarget:"대상 플레이어 선택:",
+                cancel:"취소", noGamePlayers:"아직 플레이어가 추가되지 않았습니다.", players:"플레이어:",
+                needPlayers:"최소 2명의 플레이어가 필요합니다!", gameOver:"게임 종료.",
+                aboutText:'<strong>발명자:</strong> Boda Chen<br><strong>공동 디자인:</strong> Latent Core<br><strong>덱:</strong> 220장, 20개 슈트, 12개 등급'
+            }
+        };
+
+        let currentLang = 'en';
+
+        function T(key) {
+            if (L[currentLang] && L[currentLang][key] !== undefined) return L[currentLang][key];
+            if (L['en'] && L['en'][key] !== undefined) return L['en'][key];
+            return key;
+        }
+
+        function updateStaticText() {
+            document.getElementById('title').textContent = T('title');
+            document.getElementById('subtitle').textContent = T('subtitle');
+            document.getElementById('footer').textContent = T('footer');
+            document.getElementById('nav-rules').textContent = T('rules');
+            document.getElementById('nav-deck').textContent = T('deck');
+            document.getElementById('nav-ranks').textContent = T('ranks');
+            document.getElementById('nav-combos').textContent = T('combos');
+            document.getElementById('nav-tiers').textContent = T('tiers');
+            document.getElementById('nav-tips').textContent = T('tips');
+            document.getElementById('nav-play').textContent = T('play');
+            document.getElementById('nav-scoreboard').textContent = T('scoreboard');
+            document.getElementById('nav-about').textContent = T('about');
+        }
+
+        function renderContent(tabId) {
+            const content = document.getElementById('content');
+            if (tabId === 'scoreboard') { renderScoreboard(); return; }
+            if (tabId === 'play') { renderPlaySetup(); return; }
+            const h = {
+                rules: `<h2>${T('rulesTitle')}</h2>
+                    <div class="info-card"><h3>${T('winConditions')}</h3><p>${T('win1')}<br>${T('win2')}<br>${T('win3')}<br>${T('win4')}</p></div>
+                    <div class="info-card"><h3>${T('turnFlow')}</h3><p>${T('turn1')}<br>${T('turn2')}<br>${T('turn3')}<br>${T('turn4')}<br>${T('turn5')}</p></div>
+                    <div class="info-card warning"><h3>${T('ruleOfThree')}</h3><p>${T('ruleDesc')}<br><strong>${T('rule1')}</strong><br><strong>${T('rule2')}</strong><br><strong>${T('rule3')}</strong></p></div>`,
+                deck: `<h2>${T('deckTitle')}</h2><div class="grid">${suits.map(s => `<div class="suit-card"><div class="suit-symbol">${s.symbol}</div><span class="tier-badge tier-${s.tier}">${s.tier}</span><h3>${s.num}. ${s.name}</h3><p><strong>${T('power')}:</strong> ${s.power}</p><p><strong>${T('def')}:</strong> ${s.defense}</p></div>`).join('')}</div>`,
+                ranks: `<h2>${T('ranksTitle')}</h2><table style="width:100%;border-collapse:collapse;"><tr style="background:rgba(255,215,0,0.08);color:var(--gold);"><th>#</th><th>Rank</th><th>Symbol</th><th>Value</th><th>Special</th></tr>${rankNames.map((rk, i) => `<tr style="border-bottom:1px solid var(--border-subtle);"><td>${i+1}</td><td><strong>${rk}</strong></td><td style="font-size:1.3em;">${rankSymbols[rk]}</td><td>${rankValues[rk]}</td><td>${rk === 'JOKER' ? 'Wild' : rk === 'BILLIONAIRE' ? 'INSTANT WIN if only card' : '—'}</td></tr>`).join('')}</table>`,
+                combos: `<h2>${T('combosTitle')}</h2>
+                    <div class="info-card success"><h3>${T('sTier')}</h3>
+                    <p><strong>Latent Core + Phoenix + Dragon + BILLIONAIRE:</strong> Double rebirth, steal, solo win.</p>
+                    <p><strong>Avada + Crucio + Imperio:</strong> Kill, wipe, control.</p>
+                    <p><strong>Molly + Avada:</strong> Delete Avada Kedavra forever.</p>
+                    <p><strong>Obliviate + Transmog:</strong> Forget power, disable suits.</p></div>
+                    <div class="info-card"><h3>${T('aTier')}</h3>
+                    <p><strong>Lightning + Avada:</strong> First strike kill.</p>
+                    <p><strong>Imperio + Crucio + Obliviate:</strong> Control, discard, forget.</p>
+                    <p><strong>Dragon + Gold:</strong> Steal all, draw extra.</p>
+                    <p><strong>Stupefy + Sectumsempra:</strong> Stun, bleed 3 turns.</p></div>`,
+                tiers: `<h2>${T('tiersTitle')}</h2>
+                    <div class="info-card"><h3>${T('offense')}</h3><p><strong>S:</strong> Latent Core, Avada Kedavra, Entrail-Expelling, Molly<br>
+                    <strong>A:</strong> Crucio, Imperio, Obliviate<br><strong>B:</strong> Gold, Dragon, Sectumsempra, Transmogrification<br>
+                    <strong>C:</strong> Yacht, Crown, Lightning, Fiendfyre, Dolohov<br><strong>D:</strong> Diamond, Rocket, Phoenix, Stupefy</p></div>
+                    <div class="info-card"><h3>${T('defense')}</h3><p><strong>S:</strong> Phoenix, Latent Core<br>
+                    <strong>A:</strong> Diamond, Rocket<br><strong>B:</strong> Gold, Yacht, Dragon, Entrail-Expelling, Obliviate<br>
+                    <strong>C:</strong> Sectumsempra, Transmogrification<br><strong>D:</strong> Crown, Lightning, Stupefy, Fiendfyre, Dolohov<br>
+                    <strong>N/A:</strong> Avada, Crucio, Imperio, Molly</p></div>`,
+                tips: `<h2>${T('tipsTitle')}</h2><div class="info-card"><ol>
+                    <li>Save Avada Kedavra for endgame.</li><li>Phoenix + Latent Core = double life.</li>
+                    <li>BILLIONAIRE makes you a target.</li><li>Obliviate the Obliviator first.</li>
+                    <li>Dragon is the best opener.</li><li>Molly can delete Avada Kedavra.</li>
+                    <li>Rule of Three is real.</li><li>Never discard Latent Core.</li>
+                    <li>Track Unforgivable uses.</li><li>Crucio anyone near BILLIONAIRE win.</li></ol></div>`,
+                about: `<h2>${T('aboutTitle')}</h2><div class="info-card"><p>${T('aboutText')}</p></div>`
+            };
+            content.innerHTML = h[tabId] || '';
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            const btn = document.querySelector(`[data-tab="${tabId}"]`);
+            if (btn) btn.classList.add('active');
+            renderContent(tabId);
+            localStorage.setItem('bda-tab', tabId);
+        }
+
+        document.getElementById('lang-select').addEventListener('change', function() {
+            currentLang = this.value;
+            updateStaticText();
+            const activeTab = document.querySelector('.nav-btn.active')?.getAttribute('data-tab') || 'rules';
+            renderContent(activeTab);
+            localStorage.setItem('bda-lang', currentLang);
+        });
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', function() { showTab(this.getAttribute('data-tab')); });
+        });
+
+        window.onload = function() {
+            const savedLang = localStorage.getItem('bda-lang');
+            if (savedLang && L[savedLang]) { currentLang = savedLang; document.getElementById('lang-select').value = savedLang; }
+            updateStaticText();
+            const savedTab = localStorage.getItem('bda-tab') || 'rules';
+            showTab(savedTab);
+        };
+    </script>
+</body>
+</html> 
